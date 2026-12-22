@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" data-role="recruiter">
+<head>
+<meta charset="utf-8">
+<title>Karan Kumar Gupta, frontend engineer</title>
+<meta name="description" content="Karan Kumar Gupta is a frontend engineer in Delhi, India, working with Vue, React and TypeScript. An interactive 3D portfolio.">
+<link rel="canonical" href="https://karan9615.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#16071d">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://karan9615.github.io/">
+<meta property="og:title" content="Karan Kumar Gupta, frontend engineer">
+<meta property="og:description" content="Karan Kumar Gupta is a frontend engineer in Delhi, India, working with Vue, React and TypeScript. An interactive 3D portfolio.">
+<meta property="og:image" content="https://karan9615.github.io/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* One palette in both themes: a weather-radar ramp, aubergine to marigold.
+   Layers: name (0), 3D world (1), content (2), dock and cursors (9+) */
+:root{color-scheme:dark;--deep:#16071d;--card:#2a1136;--edge:#54305f;--plum:#6b2160;--rose:#c23a6b;--orange:#f0693f;--gold:#ffc22e;--pale:#fff3d6;--dim:#d9c4de}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--deep)}
+body{margin:0;color:#fff;font:17px/1.55 "Instrument Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.sky{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 90% 60% at 62% 42%,#5a1c56 0,#33103f 42%,var(--deep) 78%)}
+#world{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.w{width:100%;max-width:1400px;margin:auto;padding-inline:clamp(18px,4vw,60px)}
+h1,h2,h3,p,ul,ol,dl,dd,pre{margin:0;padding:0}ul,ol{list-style:none}
+h2{font:800 clamp(36px,5.6vw,82px)/.96 "Anybody","Arial Black",sans-serif;font-stretch:88%;letter-spacing:-.025em;text-wrap:balance}
+a{color:inherit;text-underline-offset:4px}button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+pre{overflow-x:auto;background:#0f0414;color:#fbe9f3;padding:14px 18px;border-radius:14px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-role=recruiter] .eng,[data-role=engineer] .rec{display:none!important}
+.btn{min-height:46px;padding:0 20px;border:1.5px solid var(--edge);border-radius:99px;background:#ffffff14;font-weight:600}
+.btn:hover{border-color:#fff}.btn[aria-pressed=true]{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.btn,.dock button,.links a{transition:translate .25s cubic-bezier(.2,.8,.3,1.4),background .2s,border-color .2s}
+.cur{position:fixed;left:0;top:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .25s;will-change:transform}
+.cur.on{opacity:1}
+.cur b{display:block;font-size:15px;line-height:1.2;font-weight:600;padding:7px 13px;white-space:nowrap;border-radius:4px 16px 16px 16px;transition:background .2s,color .2s}
+#you b{background:#fff;color:var(--deep)}#you.act b{background:var(--rose);color:#fff}
+#kar svg{display:block;width:30px;height:30px;transition:transform .15s;transform-origin:4px 3px}
+#kar b{position:absolute;left:22px;top:26px;box-shadow:0 0 0 2.5px var(--deep);background:var(--gold);color:var(--deep)}
+#kar b span{font-weight:500}#kar.flip b{left:auto;right:6px;border-radius:16px 4px 16px 16px}#kar.up b{top:-36px}#kar.press svg{transform:scale(.7)}
+.wv{display:inline-block;white-space:nowrap}.wv i{display:inline-block;font-style:normal;transform-origin:50% 88%}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<canvas id="world" aria-hidden="true"></canvas>
+
+<style>
+.hero{position:relative;height:max(100svh,620px)}
+.top{position:absolute;z-index:3;inset:0 0 auto}
+.top nav{display:flex;flex-wrap:wrap;gap:0 28px;padding-block:14px}
+.top a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}.top a:first-child{margin-right:auto}.top a:hover{text-decoration:underline}
+.hero h1{position:absolute;z-index:0;inset:clamp(76px,12svh,120px) 0 auto}
+.name{display:flex;justify-content:center;font:800 min(29vw,56svh,520px)/.8 "Anybody","Arial Black",sans-serif;letter-spacing:-.045em;user-select:none;white-space:nowrap}
+.name span{font-stretch:100%}
+.pin{position:absolute;z-index:3;left:0;top:0;display:flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap;will-change:transform}
+.pin span{background:#fff;color:var(--deep);padding:6px 15px;border-radius:99px;transition:background .2s}.pin:hover span{background:var(--gold)}
+.pin::after{content:"";position:absolute;left:50%;top:38px;width:2px;height:clamp(24px,6svh,54px);background:linear-gradient(#fff,#fff0)}
+.say{position:absolute;z-index:2;inset:auto 0 0;padding-block:150px 100px;background:linear-gradient(#16071d00,#16071de6 58%)}
+.say .w{display:flex;flex-wrap:wrap;gap:10px 48px;align-items:end;justify-content:space-between}
+.say p{font-size:clamp(20px,2.3vw,31px);line-height:1.22;max-width:25em;font-weight:500;text-wrap:pretty}
+.say small{font-size:15px;max-width:25em;color:var(--dim)}
+@media(max-width:640px){.top nav{gap:0 20px;font-size:16px}.top a:first-child{width:100%;margin-bottom:-10px}.top a[href='#tools']{display:none}.hero h1{top:22svh}.pin{font-size:14px}.pin span{padding:4px 11px}}
+.dock{position:fixed;z-index:9;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;background:#fff;color:var(--deep);padding:5px;border-radius:99px;box-shadow:0 10px 40px #0008;white-space:nowrap;font-size:16px;view-transition-name:dock}
+.dock>span{padding:0 10px 0 16px}
+.dock button{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:none;font-weight:600}.dock button[aria-pressed=true]{background:var(--gold)}
+@media(max-width:420px){.dock>span{display:none}}
+</style>
+<header class="hero" id="top">
+  <div class="top"><nav class="w"><a href="#top">Karan Kumar Gupta</a><a href="#about">About</a><a href="#work">Work</a><a href="#tools">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a></nav></div>
+  <h1><span class="sr">Karan Kumar Gupta, frontend engineer</span><span class="name" id="name" aria-hidden="true"><span>K</span><span>a</span><span>r</span><span>a</span><span>n</span></span></h1>
+  <div id="pins"><a class="pin" href="#speed"><span>Faster screens</span></a><a class="pin" href="#signout"><span>Secure access</span></a><a class="pin" href="#split"><span>Cleaner code</span></a><a class="pin" href="#ai"><span>Safer AI</span></a></div>
+  <div class="say"><div class="w">
+    <p class="rec">Frontend engineer. I take complicated products from messy requirements to a live release, and keep them fast afterwards.</p>
+    <p class="eng">Frontend engineer, Vue and React. Architecture, performance, access control and AI tooling for multi-tenant products, through to production.</p>
+    <small>Recruiter view shows results. Engineer view shows how. The cursor named Karan is scripted and runs the demos for you.</small>
+  </div></div>
+</header>
+<div class="dock" role="group" aria-label="Choose your view"><span>Viewing as</span><button type="button" data-r="recruiter">Recruiter</button><button type="button" data-r="engineer">Engineer</button></div>
+
+<style>
+main,footer{position:relative;z-index:2}
+.brief{padding-block:clamp(48px,7vw,96px);background:linear-gradient(#16071de6,#16071d)}
+.brief dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 40px}
+.brief dt{color:var(--dim);margin-bottom:4px}.brief dd{font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:600}
+@media(max-width:900px){.brief dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lensbox{background:linear-gradient(#16071d 62%,#16071d00);padding:0 clamp(8px,1.4vw,20px) 60px}
+.lens{position:relative;display:grid;background:#fff;color:var(--deep);overflow:hidden;touch-action:pan-y;border-radius:clamp(22px,3vw,44px);isolation:isolate}
+.ly{grid-area:1/1;min-height:max(94svh,620px);padding-block:clamp(48px,6vw,84px) 104px;display:flex}
+.ly .w{margin-block:0;display:flex;flex-direction:column;gap:clamp(26px,4vw,48px)}
+.ly h2{font-size:clamp(40px,8.4vw,128px);line-height:.93}
+.under{background:radial-gradient(circle at 70% 80%,var(--plum),#3a1244 45%,#220b2c);color:#fff;clip-path:circle(var(--r,0px) at var(--x,70%) var(--y,60%));pointer-events:none}
+.ask{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 56px;align-content:end;font-size:clamp(20px,2.5vw,34px);line-height:1.2;font-weight:600}
+.ask li{padding:13px 0;border-top:1.5px solid #ffffff40}
+.over .w>div{flex:1;display:grid;place-items:center;align-content:center;gap:18px;text-align:center}
+.over .btn{font-size:clamp(24px,3vw,40px);padding:.75em 1.6em;background:var(--gold);border:0;color:var(--deep);box-shadow:0 18px 50px #f0693f55}
+.lens .close{position:absolute;right:clamp(18px,3vw,40px);top:18px;z-index:2;background:var(--gold);color:var(--deep);border:0}
+.lens:not(.all) .close{display:none}
+@media(max-width:640px){.ask{grid-template-columns:minmax(0,1fr)}.ask li{padding:10px 0}}
+.p{min-height:100svh;margin-top:55svh;display:flex;align-items:flex-end;padding-block:42svh 108px;background:linear-gradient(#16071d00 22%,#16071dd9 58%,#16071df2 82%,#16071d00)}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:clamp(28px,6vw,110px);align-items:end}
+.txt p{margin-top:18px;font-size:18px;max-width:34em}.txt pre{margin-top:20px;max-width:560px}
+.card{background:#2a1136f0;border:1.5px solid var(--edge);border-radius:28px;padding:22px;box-shadow:0 30px 80px #0007}
+.note{font-size:15px;margin-top:14px;color:var(--dim)}
+@media(max-width:900px){.g{grid-template-columns:minmax(0,1fr)}.p{padding-top:38svh;margin-top:30svh;background:linear-gradient(#16071d00 60px,#16071dd9 40svh,#16071df2 82%,#16071d00)}.card{padding:16px;border-radius:22px}}
+.pad{position:relative;height:120px;border-radius:16px;background:var(--deep);overflow:hidden;touch-action:pan-y;cursor:grab;display:grid;place-content:center;font-weight:600;user-select:none}
+.pad svg{position:absolute;inset:-20% -60%;width:220%;height:140%}.pad b{position:relative;background:#fff;color:var(--deep);padding:6px 16px;border-radius:99px}
+.lane{margin-top:16px}.lane div{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.lane ol{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;margin-top:8px;height:30px}
+.lane li{border:1.5px solid #fff;border-radius:4px;opacity:.3}.lane li.on{background:var(--gold);border-color:var(--gold);opacity:1}
+</style>
+<main>
+<style>
+.brief h2{font-size:clamp(42px,7.4vw,112px);line-height:.92;max-width:11em}
+.brief .lead{font-size:clamp(20px,2.1vw,28px);line-height:1.35;max-width:32em;margin-top:24px;text-wrap:pretty}
+.why{margin-top:clamp(36px,5vw,72px)}
+.why li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6px clamp(24px,5vw,80px);align-items:center;padding-block:clamp(22px,3vw,38px);border-top:1.5px solid var(--edge)}
+.why b{font:800 clamp(58px,10.5vw,158px)/.86 "Anybody",sans-serif;font-stretch:80%;letter-spacing:-.04em;color:var(--gold);transition:font-stretch .35s cubic-bezier(.2,.8,.3,1)}
+.why li:hover b{font-stretch:108%}
+.why h3{font-size:clamp(25px,3vw,42px);line-height:1.08;letter-spacing:-.015em}.why p{font-size:18px;color:var(--dim);max-width:36em;margin-top:10px}
+.brief .go{display:inline-flex;align-items:center;text-decoration:none;background:var(--gold);color:var(--deep);border-color:var(--gold);margin-top:30px;font-size:18px;min-height:54px;padding:0 28px}
+@media(max-width:640px){.why li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="brief" id="about"><div class="w">
+  <h2>I build it, ship it and look after it</h2>
+  <p class="lead">I like products where the rules are complicated and the screen still has to feel simple. I work mostly with Vue, React and TypeScript, and go into the backend when a feature needs it.</p>
+  <ul class="why">
+    <li><b>3+</b><div><h3>years as a professional developer</h3><p>After three internships, where I learned to work in a team and ship on time.</p></div></li>
+    <li><b>3</b><div><h3>products of my own</h3><p>An AI code reviewer, a blogging platform and an online store. I took each one from an idea to a working app.</p></div></li>
+    <li><b>300+</b><div><h3>coding problems solved</h3><p>On LeetCode, GeeksforGeeks and CodeChef. I also cleared HackWithInfy, the Infosys national coding contest.</p></div></li>
+    <li><b>8.99</b><div><h3>CGPA out of 10</h3><p>B.Tech in Computer Science from Maharaja Agrasen Institute of Technology, Delhi.</p></div></li>
+  </ul>
+  <a class="btn go" href="#contact">Get in touch</a>
+</div></section>
+
+<div class="lensbox"><section class="lens" id="lens">
+  <div class="ly over"><div class="w"><h2>You see a button.</h2><div><button class="btn" type="button" id="open">Open the map</button><p>Move across this screen to look behind it, or press the button.</p></div></div></div>
+  <div class="ly under"><div class="w"><h2>I see seven questions.</h2>
+    <ul class="ask"><li>Is this session still alive?</li><li>Does this role allow maps?</li><li>Which features did this client buy?</li><li>Is the last request still running?</li><li>Do we already have this data?</li><li>Did someone edit it meanwhile?</li><li>What happens when they leave?</li></ul></div></div>
+  <button class="btn close" type="button" id="shut">Back to the button</button>
+</section></div>
+
+<div id="work">
+<section class="p" id="speed"><div class="w g">
+  <div class="txt"><h2>Screens that stay fast with heavy data</h2>
+    <dl class="rec"><div><dt>What I do</dt><dd>I find out what a screen loads, what it needs, and remove the difference. Then I move slow work out of the user’s way.</dd></div><div><dt>How I do it</dt><dd>I cancel what is no longer needed, group quick actions together, and save in the background. Drag the map to see it.</dd></div></dl>
+    <p class="eng">I start from the network and main-thread profile. Typical fixes are request cancellation, debouncing, and moving storage to asynchronous IndexedDB.</p>
+    <pre class="eng"><code>let ctrl;
+const load = debounce(view =&gt; {
+  ctrl?.abort();
+  ctrl = new AbortController();
+  return api.get('/map', {
+    params: view, signal: ctrl.signal
+  });
+}, 250);</code></pre></div>
+  <div class="card"><div class="pad" id="pad" data-tip="Drag"><svg viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#6b2160" d="M0 200C80 20 200 0 330 40s180-60 300 0 130 120 170 160z"/><path fill="#b5305f" d="M150 200c30-120 120-130 210-90s150-40 220 10 40 60 60 80z"/><path fill="#f0693f" d="M260 200c20-70 90-70 140-40s90-10 110 40z"/></svg><b>Drag the map sideways</b></div>
+    <div class="lane"><div><span>Before</span><span id="n0"></span></div><ol id="l0"></ol></div>
+    <div class="lane"><div><span>After</span><span id="n1"></span></div><ol id="l1"></ol></div>
+    <p class="note"><button class="btn" type="button" id="pan">Move it for me</button></p>
+    <p class="note">Filled blocks were downloaded, empty ones were cancelled. A simulation of the idea.</p></div>
+</div></section>
+
+<style>
+.wins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.win{border-radius:16px;overflow:hidden;background:var(--gold);color:var(--deep);transition:background .25s,color .25s}.win:first-child{grid-column:1/-1}
+.win header{display:flex;align-items:center;gap:8px;padding:9px 14px;font-weight:600;font-size:15px;background:#0003}
+.win header::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--deep)}
+.win>div{height:112px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}
+.win strong{font-size:20px;line-height:1.15}.win .btn{background:var(--deep);color:#fff;border-color:var(--deep);min-height:44px}
+.win.out{background:#150619;color:var(--dim)}.win.out .btn{background:none;border-color:var(--edge);color:#fff}.win.out header::before{background:var(--edge)}
+</style>
+<section class="p" id="signout"><div class="w g">
+  <div class="txt"><h2>Login and access people can trust</h2>
+    <dl class="rec"><div><dt>What I do</dt><dd>I build the parts that decide who gets in, what each person can see, and what happens when they leave.</dd></div><div><dt>How I do it</dt><dd>I check the session first, show only what a person is allowed to use, and close every open tab at sign-out.</dd></div></dl>
+    <p class="eng">Keycloak with OAuth 2.0 and OIDC, token refresh, route guards and tenant data isolation. I treat the frontend guard as a convenience for the user, and the server as the authority.</p>
+    <pre class="eng"><code>router.beforeEach(to =&gt; {
+  if (!session.isActive()) return '/login';
+  if (to.meta.permission &amp;&amp;
+      !session.can(to.meta.permission)) {
+    return '/no-access';
+  }
+});</code></pre></div>
+  <div class="card"><div class="wins" id="wins"></div><p class="note" style="margin-top:22px">Sign out in any window. A general demo of session handling.</p></div>
+</div></section>
+
+<style>
+.file{margin-bottom:12px}.file div{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.file ol{display:flex;margin-top:6px;height:30px;gap:0;transition:gap .2s}.file ol.cut{gap:4px}
+.file li{flex:1 1 0;background:var(--orange);border-radius:6px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:grab}
+.lim{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-top:18px;font-size:19px}
+</style>
+<section class="p" id="split"><div class="w g">
+  <div class="txt"><h2>Old code that is easy to change again</h2>
+    <dl class="rec"><div><dt>What I do</dt><dd>I take software that has grown hard to work on and split it into small, clear parts, while people keep using it.</dd></div><div><dt>How I do it</dt><dd>I go in small steps, with tests around them, until each file has one clear job.</dd></div></dl>
+    <p class="eng">I split large files into components, composables and services with one responsibility each, behind a single API layer. I move in steps, so the product keeps working throughout.</p>
+    <p class="eng">Error reports from a tool like Sentry tell me what to fix first.</p>
+    </div>
+  <div class="card"><div id="files"></div>
+    <div class="lim"><label for="limit">Largest file allowed</label><output id="lim" for="limit"></output></div>
+    <input data-tip="Drag" type="range" id="limit" min="200" max="3600" step="50" value="3600">
+    <p class="note">Drag left to split the files. An illustration of the idea.</p></div>
+</div></section>
+
+<style>
+.pick,.pills{display:flex;flex-wrap:wrap;gap:8px}.pills{margin-top:14px}.pick{margin-bottom:14px}
+.app{background:#fff;color:var(--deep);border-radius:16px;overflow:hidden}
+.app header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 18px;background:var(--a);color:var(--t);font-weight:600;font-size:18px;transition:background .3s}
+.app .b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.app .f{padding:14px 18px;display:grid;gap:8px;align-content:start}.app .f div span{display:block;font-size:14px;color:#6b4a72}.app .f b{font-size:17px}
+.app svg{width:100%;height:100%;min-height:190px;display:block;background:var(--pale)}.app svg g{transition:opacity .3s}
+</style>
+<section class="p" id="tenants"><div class="w g">
+  <div class="txt"><h2>One product that fits many clients</h2>
+    <dl class="rec"><div><dt>What I do</dt><dd>Each client wants its own fields, limits and look. I design products so those are settings, not separate versions.</dd></div><div><dt>How I do it</dt><dd>I keep the differences in data. The screen reads them and adapts, as it does here.</dd></div></dl>
+    <p class="eng">Tenant differences live in reference data and resolve at runtime, so components can stay generic. This is the kind of config such a screen reads:</p>
+    <pre class="eng"><code id="json"></code></pre></div>
+  <div class="card"><div class="pick" id="pick"></div><div class="app" id="app"></div><div class="pills" id="pills"></div>
+    <p class="note">Change the client or its settings. The clients are invented and the screen is a demo.</p></div>
+</div></section>
+
+<style>
+.txt dl{margin-top:20px;display:grid;gap:12px;max-width:37em}.txt dt{font-weight:700;color:var(--gold)}.txt dd{font-size:18px;line-height:1.45}
+.q{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}.q .pick{margin:0}
+.sheet{background:#fff;color:var(--deep);border-radius:14px;padding:18px 20px;margin-top:10px;transition:opacity .3s}
+.sheet h3{font-size:20px;line-height:1.2;margin-bottom:10px}.sheet div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #e3d3e6}
+.sheet b{text-align:right}.rule{border-radius:14px;padding:12px 16px;margin-top:8px;font-weight:600;background:var(--gold);color:var(--deep);transition:background .25s,color .25s}.rule.no{background:#a82d59;color:#fff}
+</style>
+<section class="p" id="quote"><div class="w g">
+  <div class="txt"><h2>Long forms that feel short</h2>
+    <dl class="rec"><div><dt>What I do</dt><dd>I build flows that ask only what matters, apply the rules in the background, and produce the finished document.</dd></div><div><dt>How I do it</dt><dd>I keep the questions, the rules and the document separate, so each can change without touching the others.</dd></div></dl>
+    <p class="eng">Question flow, rules and document are separate layers. Questions are data, rules are pure functions, and the document is a template, so each can be tested and changed without the others.</p>
+    <pre class="eng"><code>const referral = rules.find(
+  rule =&gt; rule.applies(answers)
+);
+return referral
+  ? { status: 'referred', why: referral.reason }
+  : { status: 'ready', doc: render(template, answers) };</code></pre></div>
+  <div class="card">
+    <div class="q"><span>People</span><div class="pick" id="who"><button class="btn" type="button">One</button><button class="btn" type="button">Two</button></div></div>
+    <div class="q" style="margin-top:12px"><label for="sum">Amount needed</label><output id="sumv" for="sum"></output></div>
+    <input data-tip="Drag" type="range" id="sum" min="100000" max="2000000" step="50000" value="400000">
+    <div class="rule" id="rule" aria-live="polite"></div>
+    <div class="sheet" id="sheet"></div>
+    <p class="note">A demo with an invented rule: anything above 1,000,000 needs a manager’s approval.</p></div>
+</div></section>
+
+<style>
+.steps{display:grid;gap:6px;min-height:234px;align-content:start;margin-top:14px}
+.steps li{display:flex;justify-content:space-between;align-items:center;gap:6px 18px;padding:11px 16px;min-height:54px;border-radius:14px;background:#421f4e;transition:background .25s,color .25s}
+.steps b{font-size:18px}.steps span{text-align:right}
+.steps .ok{background:var(--gold);color:var(--deep)}.steps .no{background:#a82d59}
+.doc{display:flex;justify-content:space-between;align-items:end;gap:16px;background:#fff;color:var(--deep);padding:14px 18px;margin-top:6px;border-radius:14px}
+.doc b{display:block;font:800 clamp(28px,3.4vw,40px)/1.05 "Anybody",sans-serif;font-stretch:88%}
+</style>
+<section class="p" id="ai"><div class="w g">
+  <div class="txt"><h2>AI that helps without breaking things</h2>
+    <dl class="rec"><div><dt>What I do</dt><dd>I add AI to products with a safety check: it can suggest a change, but ordinary code decides if the change is allowed.</dd></div><div><dt>How I do it</dt><dd>The AI proposes a small edit, code checks it, and anything wrong is rejected before it is saved.</dd></div></dl>
+    <p class="eng">The model returns an RFC 6902 JSON Patch instead of writing directly. A verifier checks it, a revision hash catches stale edits, and a failed patch rolls back as a whole.</p>
+    <pre class="eng"><code id="patch"></code></pre></div>
+  <div class="card"><div class="pick" id="tries" style="margin:0"></div><ol class="steps" id="steps" aria-live="polite"></ol>
+    <div class="doc"><div>Spending limit<b id="val"></b></div><span id="rev"></span></div>
+    <p class="note">Pick what the AI suggests. The check runs for real on this page, with sample data and no AI involved.</p></div>
+</div></section>
+</div>
+
+<style>
+#tools{margin-top:50svh;padding-block:clamp(64px,8vw,112px) 40px;background:linear-gradient(#16071d00,#16071df2 140px,#16071df2)}
+.tools{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:36px}
+.tool{border-radius:28px;padding:clamp(22px,3vw,40px);background:var(--card);border:1.5px solid var(--edge);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.tools>.tool{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.tool h3{font-size:clamp(25px,2.8vw,38px);line-height:1.08}.tool p{max-width:34em}.tool .btn{margin-top:auto;display:inline-flex;align-items:center;text-decoration:none;background:var(--deep);color:#fff;border-color:var(--deep)}
+  .pair{display:grid;gap:16px}.pair .tool h3{font-size:26px}
+@media(max-width:800px){.tools{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="tools"><div class="w"><h2>Things I built on my own</h2><div class="tools">
+  <article class="tool"><h3>AI code review for GitLab</h3>
+    <p class="rec">Code reviews are slow, and small mistakes slip through. This tool reads a code change, points out likely problems on the exact line, and drafts the summary for the reviewer. Teams can teach it their own rules.</p>
+    <p class="eng">React 18 on the GitLab REST API with Gemini, OpenAI or Mistral. It parses the diff, flags unhandled promises and risky patterns, posts inline comments, and drafts the merge request title and description from the linked Jira ticket. Rules are saved per project.</p>
+    <a class="btn" href="https://code-review-ai-tool.netlify.app/">Open the live tool</a></article>
+  <div class="pair"><article class="tool"><h3>Blogging platform</h3>
+    <p>A full-stack app with Google sign-in, voting, bookmarks, nested comments and an admin area for moderation. Built with React, Node.js, Express and MongoDB.</p></article>
+  <article class="tool"><h3>Online store</h3>
+    <p>A Next.js shop with server-rendered pages, Stripe checkout in several currencies, and a Sanity CMS for products and stock.</p></article></div>
+</div></div></section>
+
+<style>
+.job ul{display:grid;gap:8px;max-width:44em}.job li{padding-left:20px;position:relative}.job li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+#experience{margin-top:0;padding-block:clamp(64px,8vw,112px);background:linear-gradient(#16071df2,#16071df2 82%,#16071d00)}
+.jobs{margin-top:36px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 48px;padding-block:24px;border-top:1.5px solid var(--edge)}
+.job h3{font-size:23px;line-height:1.2;margin-bottom:4px}.job p{max-width:42em}
+.job i{display:block;height:12px;margin-top:14px;border-radius:9px;background:linear-gradient(var(--c),var(--c)) no-repeat var(--x) 0/var(--l) 100%,#42204d}
+.sk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 36px;margin-top:48px}.sk dt{font-weight:700;color:var(--gold)}
+@media(max-width:900px){.sk{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.job{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.sk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="experience"><div class="w"><h2>Where I’ve worked</h2>
+  <div class="jobs">
+    <div class="job"><div><h3>Web Development Engineer</h3>BirdsEyeView Technologies and CoreValue Technologies<br>October 2023 to present<i style="--l:61%;--x:100%;--c:var(--gold)"></i></div>
+      <p>Frontend and full-stack development with Vue, React and TypeScript.</p></div>
+    <div class="job"><div><h3>Software Development Engineer intern</h3>CoreValue Technologies<br>March to October 2023<i style="--l:11%;--x:32%;--c:var(--orange)"></i></div><p>Full-stack web development, from specification and database design to release.</p></div>
+    <div class="job"><div><h3>Front-End Developer intern</h3>Monkhood Livings Solution<br>March 2022 to March 2023<i style="--l:19%;--x:11.7%;--c:var(--orange)"></i></div><p>A year of React work: turned Figma designs into reusable components and fixed rendering differences across browsers and phones.</p></div>
+    <div class="job"><div><h3>Software Engineering intern</h3>Ecera System<br>September to December 2021<i style="--l:6%;--x:0%;--c:var(--orange)"></i></div><p>My first team job. Built responsive landing pages and user dashboards with a remote team.</p></div>
+    <div class="job"><div><h3>B.Tech in Computer Science</h3>Maharaja Agrasen Institute of Technology<br>2019 to 2023</div><p>CGPA 8.99 out of 10. Cleared HackWithInfy, the Infosys national coding contest, for a Digital Specialist Engineer offer. 300+ algorithm problems solved on LeetCode, GeeksforGeeks and CodeChef.</p></div>
+  </div>
+  <dl class="sk">
+    <div><dt>Frontend</dt><dd>Vue 2 and 3, Vuex, React, Next.js, Redux, TypeScript, Tailwind CSS</dd></div>
+    <div><dt>Access and backend</dt><dd>Keycloak, OAuth 2.0, OIDC, Node.js, Express, PostgreSQL, MongoDB</dd></div>
+    <div><dt>Quality and tooling</dt><dd>Jest, Vite, Webpack, Sentry, Git, Jira</dd></div>
+    <div><dt>AI</dt><dd>OpenAI and Gemini APIs, prompt design, JSON Patch validation</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<style>
+#contact{min-height:100svh;margin-top:40svh;display:flex;align-items:flex-end;padding-block:30svh 120px;background:linear-gradient(#16071d00 20%,#16071dcc 62%,#16071d)}
+#contact h2{font-size:clamp(42px,9vw,140px);line-height:.9}
+#contact p{font-size:20px;max-width:32em;margin-top:22px}
+.mail{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;margin-top:32px;padding:clamp(20px,2.6vw,34px) clamp(20px,2.6vw,38px);border-radius:28px;background:var(--gold);color:var(--deep)}
+.mail a{font-size:clamp(21px,3.9vw,54px);font-weight:700;line-height:1.1;letter-spacing:-.02em;text-decoration:none;overflow-wrap:anywhere}.mail a:hover{text-decoration:underline}
+.mail .btn{background:var(--deep);color:#fff;border-color:var(--deep)}
+.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.links a{padding:22px 28px;border-radius:28px;background:var(--card);border:1.5px solid var(--edge);color:#fff;text-decoration:none;font-size:clamp(23px,2.6vw,34px);font-weight:700;line-height:1.15}
+.links a:hover{background:#fff;color:var(--deep)}.links small{display:block;font-size:16px;font-weight:500;margin-top:8px;overflow-wrap:anywhere}
+@media(max-width:640px){.links{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer id="contact"><div class="w">
+  <h2>Let’s work together</h2>
+  <p class="rec">Tell me the role and the problem that hurts most on your frontend. I’ll tell you plainly how I would help, or that someone else is a better fit.</p>
+  <p class="eng">Tell me about the part of your frontend everyone avoids. I’ll tell you how I would approach it.</p>
+  <div class="mail"><a href="mailto:karangupta9615@gmail.com">karangupta9615@gmail.com</a><button class="btn" type="button" id="copy" aria-live="polite">Copy email</button></div>
+  <div class="links"><a href="tel:+919971592763">Phone<small>+91 99715 92763</small></a><a href="https://www.linkedin.com/in/karan-kumar-gupta/">LinkedIn<small>linkedin.com/in/karan-kumar-gupta</small></a><a href="https://github.com/karan9615">GitHub<small>github.com/karan9615</small></a></div>
+</div></footer>
+<div class="cur" id="kar" aria-hidden="true"><svg viewBox="0 0 30 30"><path d="M3 2l21 10-9 3-4 10z" fill="#ffc22e" stroke="#1f0b27" stroke-width="2.5" stroke-linejoin="round"/></svg><b>Karan<span></span></b></div>
+<div class="cur" id="you" aria-hidden="true"><b></b></div>
+
+<script>
+{
+const $ = id => document.getElementById(id), root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pressed = (box, on) => [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === on));
+
+/* ---------- Role switch ---------- */
+const dock = document.querySelector('.dock'), roles = [...dock.querySelectorAll('button')];
+const setRole = r => { root.dataset.role = r; roles.forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r)); };
+roles.forEach(b => b.onclick = () => {
+  if (root.dataset.role === b.dataset.r) return;
+  // Keep the bottom of the section you are reading where it is while the text changes length
+  const here = document.elementsFromPoint(innerWidth / 2, innerHeight * .75).map(e => e.closest('section,footer')).find(Boolean);
+  const swap = () => { const a = here?.getBoundingClientRect().bottom; setRole(b.dataset.r); if (here) scrollBy({ top: here.getBoundingClientRect().bottom - a, behavior: 'instant' }); };
+  if (calm || !document.startViewTransition) return swap();
+  const q = b.getBoundingClientRect(), x = q.x + q.width / 2, y = q.y + q.height / 2;
+  document.startViewTransition(swap).ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(innerWidth, innerHeight)}px at ${x}px ${y}px)`] },
+    { duration: 650, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+});
+setRole(location.hash === '#engineer' ? 'engineer' : 'recruiter');
+
+/* The demos below write to this object, and the 3D world reads it */
+const link = { req: 0, lit: 1, cut: 0, layers: [1, 1, 0], tint: [1, .76, .18], ok: 0, quote: 1, pair: 1, dirty: () => {} };
+
+/* ---------- 1. Requests ---------- */
+const N = 24, lanes = [$('l0'), $('l1')]; let made = 0, done = 0, idle, queue;
+lanes.forEach(l => l.innerHTML = '<li hidden></li>'.repeat(N));
+const count = () => { $('n0').textContent = `${done} of ${made} downloaded`; $('n1').textContent = lanes[1].querySelector('.on') ? `1 downloaded, ${made - 1} cancelled` : made ? 'waiting for you to stop' : ''; };
+const wipe = () => { made = done = 0; lanes.forEach(l => [...l.children].forEach(c => { c.hidden = true; c.className = ''; })); };
+const ask = () => {
+  link.req = 1;
+  if (idle === 0) wipe();
+  if (made < N) { lanes.forEach(l => l.children[made].hidden = false); made++; }
+  queue ??= setInterval(() => { if (done < made) lanes[0].children[done++].className = 'on'; else { clearInterval(queue); queue = undefined; } count(); }, 110);
+  clearTimeout(idle); idle = setTimeout(() => { idle = 0; lanes[1].children[made - 1].className = 'on'; count(); }, 350); count();
+};
+const land = $('pad').querySelector('svg'); let off = 0, from = null, trail = 0;
+const slide = d => { off = Math.max(-220, Math.min(220, off + d)); land.style.transform = `translateX(${off}px)`; trail += Math.abs(d); if (trail > 16) { trail = 0; ask(); } };
+$('pad').addEventListener('pointerdown', e => { from = e.clientX; e.currentTarget.setPointerCapture(e.pointerId); });
+$('pad').addEventListener('pointermove', e => { if (from !== null) { slide(e.clientX - from); from = e.clientX; } });
+for (const k of ['pointerup', 'pointercancel']) $('pad').addEventListener(k, () => from = null);
+let auto; const pan = () => { clearInterval(auto); let i = 0; const s = off > 0 ? -17 : 17; auto = setInterval(() => { slide(s); if (++i > 13) clearInterval(auto); }, 70); };
+$('pan').onclick = pan;
+
+/* ---------- 2. Sign-out ---------- */
+$('wins').innerHTML = ['Home', 'Reports', 'Admin'].map(t => `<div class="win"><header>${t}</header><div><strong></strong><button class="btn" type="button"></button></div></div>`).join('');
+let signed = true; const wins = [...$('wins').children];
+const paint = w => { w.classList.toggle('out', !signed); w.querySelector('strong').textContent = signed ? 'Signed in' : 'Signed out'; w.querySelector('button').textContent = signed ? 'Sign out' : 'Sign in'; };
+wins.forEach(w => { paint(w); w.querySelector('button').onclick = () => { signed = !signed; link.lit = +signed; link.dirty(); paint(w); wins.filter(o => o !== w).forEach((o, i) => setTimeout(paint, 160 * (i + 1), o)); }; });
+
+/* ---------- 3. Splitting files ---------- */
+const files = [['Styles', 3500], ['Map', 1200], ['Table editor', 1150], ['App shell', 1100]];
+$('files').innerHTML = files.map(([f, v]) => `<div class="file"><div><span>${f}</span><span></span></div><ol style="width:${v / 35}%"></ol></div>`).join('');
+const cut = () => {
+  const max = +$('limit').value; link.cut = (3600 - max) / 3400; link.dirty(); $('lim').textContent = max.toLocaleString('en') + ' lines';
+  [...$('files').children].forEach((el, i) => {
+    const v = files[i][1], k = Math.ceil(v / max), ol = el.lastChild;
+    if (ol.children.length !== k) ol.innerHTML = '<li></li>'.repeat(k);
+    ol.classList.toggle('cut', k > 1);
+    el.querySelectorAll('span')[1].textContent = k > 1 ? `${k} files of ~${Math.round(v / k)} lines` : `1 file, ${v.toLocaleString('en')} lines`;
+  });
+};
+$('limit').oninput = cut; cut();
+
+/* ---------- 4. Tenants ---------- */
+const clients = [
+  { name: 'Client A', color: '#ffc22e', text: '#1f0b27', currency: 'USD', limit: 5000000, layers: { rain: true, wind: true, heat: false }, canExport: true },
+  { name: 'Client B', color: '#b5305f', text: '#ffffff', currency: 'GBP', limit: 1200000, layers: { rain: true, wind: false, heat: false }, canExport: false },
+  { name: 'Client C', color: '#1f0b27', text: '#ffffff', currency: 'EUR', limit: 800000, layers: { rain: false, wind: true, heat: true }, canExport: true }];
+let cur = 0; const blob = { rain: ['#6b2160', 'M20 180C0 110 70 80 130 110s80 60 40 90-130 30-150-20z'], wind: ['#f0693f', 'M120 110C110 40 190 10 250 40s60 90 10 110-130 20-140-40z'], heat: ['#ffc22e', 'M200 190c0-40 50-60 80-40s20 60-20 62-58-4-60-22z'] };
+const layers = Object.keys(blob);
+$('app').innerHTML = `<header><span></span><span></span></header><div class="b"><div class="f"></div><svg viewBox="0 0 320 236" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sample weather map">${layers.map(k => `<g><path fill="${blob[k][0]}" d="${blob[k][1]}"/></g>`).join('')}<g fill="#fff" stroke="#1f0b27" stroke-width="3"><circle cx="95" cy="140" r="6"/><circle cx="210" cy="85" r="6"/><circle cx="245" cy="180" r="6"/></g></svg></div>`;
+$('pick').innerHTML = clients.map(c => `<button class="btn" type="button">${c.name}</button>`).join('');
+$('pills').innerHTML = [...layers, 'export'].map(k => `<button class="btn" type="button">${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+const show = () => {
+  const c = clients[cur], [a, b] = $('app').querySelectorAll('header span'), on = layers.filter(k => c.layers[k]);
+  $('app').style.setProperty('--a', c.color); $('app').style.setProperty('--t', c.text);
+  a.textContent = c.name; b.textContent = c.canExport ? 'Export allowed' : 'View only';
+  $('app').querySelector('.f').innerHTML = [['Currency', c.currency], ['Limit', c.limit.toLocaleString('en')], ['Map layers', on.join(', ') || 'none']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  layers.forEach((k, i) => $('app').querySelectorAll('svg g')[i].style.opacity = +c.layers[k]);
+  link.layers = layers.map(k => +c.layers[k]); link.tint = [1, 3, 5].map(i => parseInt(c.color.slice(i, i + 2), 16) / 255); link.dirty();
+  pressed($('pick'), cur); [...$('pills').children].forEach((p, i) => p.setAttribute('aria-pressed', i < 3 ? c.layers[layers[i]] : c.canExport));
+  $('json').textContent = `{\n  "tenant": "${c.name}",\n  "currency": "${c.currency}",\n  "limit": ${c.limit},\n  "layers": ${JSON.stringify(on)},\n  "canExport": ${c.canExport}\n}`;
+};
+[...$('pick').children].forEach((b, i) => b.onclick = () => { cur = i; show(); });
+[...$('pills').children].forEach((b, i) => b.onclick = () => { const c = clients[cur]; if (i < 3) c.layers[layers[i]] = !c.layers[layers[i]]; else c.canExport = !c.canExport; show(); });
+show();
+
+/* ---------- Quote: questions, a referral rule, a document ---------- */
+let people = 2;
+const price = () => {
+  const n = +$('sum').value, refer = n > 1000000, amount = 'USD ' + n.toLocaleString('en');
+  link.quote = +!refer; link.pair = people - 1; link.dirty(); pressed($('who'), people - 1); $('sumv').textContent = amount;
+  $('rule').className = refer ? 'rule no' : 'rule'; $('rule').textContent = refer ? 'Too high to approve automatically. Sent to a manager.' : 'Within the limit. Approved automatically.';
+  $('sheet').innerHTML = `<h3>${refer ? 'Document on hold' : 'Finished document'}</h3>` + [['Type', 'Event booking'], ['People', people], ['Amount', amount], ['Status', refer ? 'Waiting for approval' : 'Ready to send']].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+};
+[...$('who').children].forEach((b, i) => b.onclick = () => { people = i + 1; price(); }); $('sum').oninput = price; price();
+
+/* ---------- 5. Patch gate: a real, small verifier ---------- */
+const doc = { limit: 500000, rev: 7 };
+const tries = [
+  ['A valid change', () => ({ base: doc.rev, ops: [{ op: 'replace', path: '/limit', value: doc.limit === 750000 ? 500000 : 750000 }] })],
+  ['Breaks a rule', () => ({ base: doc.rev, ops: [{ op: 'replace', path: '/limit', value: -1 }] })],
+  ['Out of date', () => ({ base: doc.rev - 2, ops: [{ op: 'replace', path: '/limit', value: 900000 }] })]];
+const verify = o => o.op === 'replace' && o.path === '/limit' && Number.isInteger(o.value) && o.value > 0;
+const facts = () => { $('val').textContent = doc.limit.toLocaleString('en'); $('rev').textContent = 'Version ' + doc.rev; };
+$('tries').innerHTML = tries.map(t => `<button class="btn" type="button">${t[0]}</button>`).join('');
+let run = 0;
+const attempt = i => {
+  link.ok = 0; link.dirty(); const p = tries[i][1](), id = ++run, good = p.ops.every(verify), fresh = p.base === doc.rev;
+  pressed($('tries'), i); $('patch').textContent = `// based on version ${p.base}\n` + JSON.stringify(p.ops, null, 2);
+  const out = [['AI suggests', `Set limit to ${p.ops[0].value.toLocaleString('en')}`, 1], ['Rules checked', good ? 'Passed' : 'A limit cannot be negative', good], ['Version compared', fresh ? 'Up to date' : `Based on ${p.base}, now ${doc.rev}`, fresh], ['Saved', good && fresh ? 'Applied' : 'Nothing changed', good && fresh]];
+  $('steps').innerHTML = out.map(o => `<li><b>${o[0]}</b><span></span></li>`).join('');
+  const step = k => {
+    if (id !== run || k > 3) return;
+    const li = $('steps').children[k]; li.className = out[k][2] ? 'ok' : 'no'; li.lastChild.textContent = out[k][1];
+    if (k === 3 && out[3][2]) { p.ops.forEach(o => doc[o.path.slice(1)] = o.value); doc.rev++; facts(); link.ok = 1; link.dirty(); }
+    if (k === 1 && !good) $('steps').children[2].lastChild.textContent = 'Not reached';
+    setTimeout(step, calm ? 0 : 420, out[k][2] ? k + 1 : k === 3 ? 4 : 3);
+  };
+  step(0);
+};
+[...$('tries').children].forEach((b, i) => b.onclick = () => attempt(i));
+facts(); $('patch').textContent = '// pick a suggestion to see the patch'; if (calm) attempt(1);
+
+/* ---------- The 3D world: one instanced field of columns, one draw call ---------- */
+const letters = [...$('name').children], pinEls = [...$('pins').children], pinAt = [[-17, 3.2, 3], [-1.5, 3.4, 0], [-9, 3, 8], [9, 3.4, 9]];
+const mouseN = { x: .3, y: -.1, tx: .3, ty: -.1, last: -1e4 };
+const stretch = () => { // Letters nearest the pointer widen; the others give up the space
+  const u = (mouseN.x + 1) / 2, w = letters.map((_, i) => 62 + 88 * Math.exp(-((((i + .5) / 5 - u) * 3) ** 2))), f = 500 / w.reduce((a, b) => a + b);
+  letters.forEach((l, i) => l.style.fontStretch = Math.max(50, Math.min(150, w[i] * f)).toFixed(1) + '%');
+};
+const world = () => {
+  const cv = $('world'), gl = cv.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'high-performance' });
+  if (!gl) return null;
+  const small = innerWidth < 700, NX = small ? 62 : 96, NZ = small ? 54 : 68;
+  const vs = `#version 300 es
+precision highp float;
+layout(location=0) in vec3 a;layout(location=1) in vec3 nrm;
+uniform mat4 V;uniform vec2 off,grid,storm;uniform float t,intro,W[9],req,lit,cutv,ok,quote,pair;uniform vec3 ptr,shock,lay,tint,eye,trail[10];
+out vec3 col,loc;out float fog;flat out vec3 n;
+float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float hill(vec2 p,vec2 c,float r){vec2 d=p-c;return exp(-dot(d,d)/(r*r));}
+vec3 ramp(float x){x=clamp(x,0.,6.);
+ vec3 c0=vec3(.17,.06,.22),c1=vec3(.27,.09,.31),c2=vec3(.42,.13,.38),c3=vec3(.76,.2,.4),c4=vec3(.95,.41,.24),c5=vec3(1.,.76,.18),c6=vec3(1.,.95,.82);
+ if(x<1.)return mix(c0,c1,x);if(x<2.)return mix(c1,c2,x-1.);if(x<3.)return mix(c2,c3,x-2.);if(x<4.)return mix(c3,c4,x-3.);if(x<5.)return mix(c4,c5,x-4.);return mix(c5,c6,x-5.);}
+void add(inout vec3 s,float w,vec2 v){s+=vec3(v*w,w);}
+vec2 stormAt(vec2 p,vec2 c,float k){vec2 d=p-c;float r=length(d),an=atan(d.y,d.x);
+ float arms=.5+.5*sin(an*2.+r*.52-t*1.3);float body=exp(-r*r/150.);
+ float h=k*body*(.34+.66*arms)*smoothstep(.6,4.5,r)+2.6*pow(ns(p*.14+t*.05),2.);return vec2(h,h*.62);}
+void main(){
+ int id=gl_InstanceID;vec2 g=vec2(float(id%int(grid.x)),float(id/int(grid.x)));
+ vec2 p=vec2(g.x-grid.x*.5+.5,g.y-grid.y+22.5);float rnd=h1(g+3.7),size=.9;vec3 s=vec3(0.);vec3 warm=vec3(0.);
+ if(W[0]>.001)add(s,W[0],stormAt(p,storm,12.));
+ if(W[1]>.001){float ln=mod(g.y,3.),x=p.x-(0.);x=mod(x-t*(9.+5.*h1(vec2(g.y,2.)))-h1(vec2(g.y,7.))*96.+16.,32.)-16.;
+  float q=ln<.5?exp(-x*x/7.)*(1.2+3.*req)*step(.35-req,h1(vec2(g.y,floor(t*.2)))):0.;float tr=ln<.5&&x<0.?exp(x*.16)*.9:0.;
+  add(s,W[1],vec2(.5+.5*ns(p*.2)+q,.4+max(tr*4.4,q*1.3)));}
+ if(W[2]>.001){vec2 c=vec2(clamp(floor((p.x+18.)/12.+.0),0.,2.)*12.-12.,-3.);vec2 d=abs(p-c);float in_=step(d.x,4.6)*step(d.y,7.6);
+  float far=length(p-vec2(-12.,-3.)),on=smoothstep(0.,4.,lit*46.-far);float tall=1.+4.5*rnd*rnd;
+  float win=step(.38,h1(g*1.7));add(s,W[2],vec2(.3+in_*tall*(.45+.55*on),.3+in_*(.7+on*win*4.3)));}
+ if(W[3]>.001){float k=floor(1.+cutv*7.99),cw=32./k,rows=max(1.,floor(k*.5+.5)),ch=16./rows;vec2 q=p+vec2(16.,11.);vec2 cell=floor(q/vec2(cw,ch)),f=mod(q,vec2(cw,ch));
+  float in_=step(0.,q.x)*step(q.x,32.)*step(0.,q.y)*step(q.y,16.);float edge=k>1.?step(1.,f.x)*(rows>1.?step(1.,f.y):1.):1.;
+  float hh=mix(10.,2.5+7.*h1(cell+k),min(1.,(k-1.)*.4))+.35*rnd;add(s,W[3],vec2(.25+in_*edge*hh,.3+in_*edge*(k>1.?1.8+3.4*h1(cell+k+9.):2.7)));}
+ if(W[4]>.001){float a1=lay.x*hill(p,vec2(-13,-1),7.5),a2=lay.y*hill(p,vec2(1,-10),9.),a3=lay.z*hill(p,vec2(14,0),7.);
+  float h=8.*a1+11.*a2+9.*a3+.9*ns(p*.25+t*.1);add(s,W[4],vec2(h,.35+a1*2.6+a2*4.+a3*5.4));warm+=tint*W[4]*.13*(1.-smoothstep(.5,3.,h));}
+ if(W[5]>.001){float k=clamp(floor((p.x+21.)/14.),0.,2.);vec2 d=abs(p-vec2(k*14.-14.,-3.));float in_=step(d.x,4.6)*step(d.y,5.6),on=k<.5?1.:k<1.5?1.:quote;
+  float ht=k<.5?3.+pair*2.5:k<1.5?6.:9.*on+.6;float bridge=step(abs(p.y+3.),.6)*step(abs(p.x),14.)*(1.-in_)*(p.x<0.?1.:quote);
+  float fl=bridge*(1.2+1.4*exp(-pow(mod(p.x-t*9.,14.)-7.,2.)*.5));
+  add(s,W[5],vec2(.35+in_*(ht+.4*rnd)+fl,.35+in_*(k<.5?2.6:k<1.5?mix(3.05,4.,quote):.6+4.5*on)+fl*2.));}
+ if(W[6]>.001){float ln=mod(g.y,4.),m=mod(t*7.+h1(vec2(g.y,1.))*60.,60.)-30.,x=p.x-m;float mv=ln<1.5?exp(-x*x/5.)*3.4:0.;float past=step(0.,p.x);
+  float wall=step(abs(p.x),1.1)*(7.+1.5*sin(p.y*.5+t*2.));mv*=mix(1.,ok,past);float pile=(1.-ok)*exp(-pow((p.x+4.)/3.,2.))*3.*rnd;
+  add(s,W[6],vec2(.35+mv+wall+pile,.35+(mv+pile)*(past>.5?1.7:.95)+step(3.,wall)*mix(3.,5.,ok)));}
+ if(W[7]>.001){float st=clamp(floor((p.x+26.)/10.5),0.,4.);add(s,W[7],vec2(.4+st*1.9+.3*rnd,.4+st*.95+.5*ns(p*.3+t*.2)));}
+ if(W[8]>.001){vec2 v=stormAt(p,vec2(ptr.x*.6,-11.),15.);add(s,W[8],v*vec2(1.,1.12));}
+ float h=s.x/max(s.z,.001),heat=s.y/max(s.z,.001);
+ // Pointer: a lift under the cursor and a wake behind it
+ float lift=ptr.z*hill(p,ptr.xy,3.4)*2.6;for(int i=0;i<10;i++){float k=trail[i].z;if(k>0.)lift+=k*hill(p,trail[i].xy,2.3)*1.1;}
+ float d=length(p-shock.xy),ring=exp(-pow((d-shock.z*26.)/2.2,2.))*exp(-shock.z*1.7)*5.;
+ h+=lift+ring;heat+=lift*.75+ring*.8;
+ h*=smoothstep(0.,1.,intro*2.4-length(p-vec2(0.,-4.))*.032);
+ vec3 w=vec3(p.x+a.x*size,a.y>0.?h:-5.,p.y+a.z*size);
+ vec3 base=ramp(heat)*1.08+warm;float up=nrm.y;
+ vec3 shade=up>.5?vec3(1.):abs(nrm.x)>.5?vec3(.78,.5,.44):vec3(.6,.31,.34);
+ float drop=up>.5?1.:mix(.12,1.,smoothstep(max(h-7.,-5.),h+.01,w.y));
+ col=base*shade*drop*(.9+.2*rnd);col+=vec3(1.,.6,.25)*ptr.z*.28*hill(p,ptr.xy,8.)*shade;
+ n=nrm;loc=vec3(a.x,a.y>0.?1.:0.,a.z);
+ float dist=distance(w,eye);fog=(1.-smoothstep(56.,92.,dist))*(1.-smoothstep(grid.x*.5-10.,grid.x*.5,abs(p.x)));
+ gl_Position=V*vec4(w,1.);gl_Position.xy+=off*gl_Position.w;}`;
+  const fs = `#version 300 es
+precision highp float;in vec3 col,loc;in float fog;flat in vec3 n;out vec4 o;
+void main(){vec3 c=col;if(n.y>.5){vec2 e=.5-abs(loc.xz);float b=1.-smoothstep(.0,.09,min(e.x,e.y));c+=b*.16*(c+.12);}
+ float f=clamp(fog,0.,1.);if(f<.01)discard;o=vec4(c*f,f);}`;
+  const pr = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(o)); return null; } gl.attachShader(pr, o); }
+  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(pr)); return null; }
+  gl.useProgram(pr);
+  // Unit column: top and the three sides the camera can see
+  const quad = (n, a, b, c, d) => [a, b, c, a, c, d].flatMap(v => [...v, ...n]), H = .5;
+  const mesh = new Float32Array([
+    ...quad([0, 1, 0], [-H, 1, H], [H, 1, H], [H, 1, -H], [-H, 1, -H]), ...quad([0, 0, 1], [-H, 0, H], [H, 0, H], [H, 1, H], [-H, 1, H]),
+    ...quad([1, 0, 0], [H, 0, H], [H, 0, -H], [H, 1, -H], [H, 1, H]), ...quad([-1, 0, 0], [-H, 0, -H], [-H, 0, H], [-H, 1, H], [-H, 1, -H])]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, mesh, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+  const loc = {}, U = k => loc[k] ??= gl.getUniformLocation(pr, k);
+  gl.uniform2f(U('grid'), NX, NZ);
+
+  // Camera stops: eye, target, screen offset. One per section, in page order
+  const stops = [[0, 11, 37, 0, 2.5, -8, 0, -.12], [-15, 15, 31, 3, 0, -5, 0, .3], [7, 25, 33, 0, 0, -4, 0, .3], [20, 23, 37, 0, 4, -4, 0, .3], [0, 24, 40, 0, 2, -5, 0, .26], [13, 22, 38, 0, 3, -4, 0, .3], [-21, 20, 34, 0, 2, -4, 0, .26], [0, 19, 38, 0, 1, -4, 0, .1], [0, 9, 36, 0, 3, -9, 0, .2]];
+  const places = ['top', 'speed', 'signout', 'split', 'tenants', 'quote', 'ai', 'experience', 'contact'].map($);
+  const where = () => {
+    const c = innerHeight / 2, spans = places.map(e => { const b = e.getBoundingClientRect(), m = Math.min(b.height, innerHeight) / 2; return [b.top + m, b.bottom - m]; });
+    if (c <= spans[0][1]) return 0;
+    for (let i = 0; i < spans.length; i++) { if (c <= spans[i][1]) { if (c >= spans[i][0]) return i; const f = (c - spans[i - 1][1]) / (spans[i][0] - spans[i - 1][1]), k = Math.max(0, Math.min(1, (f - .2) / .6)); return i - 1 + k * k * (3 - 2 * k); } }
+    return spans.length - 1;
+  };
+  const sub = (a, b) => a.map((v, i) => v - b[i]), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const now = { s: where(), lit: 1, cut: 0, ok: 0, quote: 1, pair: 1, req: 0, lay: [1, 1, 0], tint: [1, .76, .18], power: 0, storm: [9, -10] };
+  const trail = Array.from({ length: 10 }, () => [0, 0, 0]), shock = [0, 0, 9]; let slot = 0, hit = [0, 0], scale = Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75), slow = 0, heavy = 0, prev = 0;
+  const fov = Math.tan(38 * Math.PI / 360);
+  const api = { shock: () => { shock[0] = hit[0]; shock[1] = hit[1]; shock[2] = 0; } };
+  api.draw = (ms, jump) => {
+    const dt = Math.min(.05, (ms - prev) / 1000 || .016), t = ms / 1000; 
+    if (!jump && ms - prev > 30 && prev) { if (++slow > 40 && scale > .75) { scale *= .8; slow = 0; } } else slow = Math.max(0, slow - 1);
+    // A device that still cannot keep up gets a still world that redraws on scroll
+    if (!jump && prev && ms - prev > 80) api.stuck = ++heavy > 45; else heavy = Math.max(0, heavy - 1);
+    prev = ms;
+    const ease = r => jump ? 1 : 1 - Math.exp(-dt * r), mixTo = (a, b, r) => a + (b - a) * ease(r);
+    now.s = mixTo(now.s, where(), 7); now.lit = mixTo(now.lit, link.lit, 3.2); now.cut = mixTo(now.cut, link.cut, 9); now.ok = mixTo(now.ok, link.ok, 4); now.quote = mixTo(now.quote, link.quote, 4); now.pair = mixTo(now.pair, link.pair, 4);
+    now.req = mixTo(now.req, link.req, 8); link.req = Math.max(0, link.req - dt * .9);
+    now.lay = now.lay.map((v, i) => mixTo(v, link.layers[i], 4)); now.tint = now.tint.map((v, i) => mixTo(v, link.tint[i], 4));
+    const idle = ms - mouseN.last > 2600; if (idle && !jump) { mouseN.tx = .42 + .42 * Math.sin(t * .35); mouseN.ty = -.12 + .18 * Math.cos(t * .5); }
+    mouseN.x = mixTo(mouseN.x, mouseN.tx, 5); mouseN.y = mixTo(mouseN.y, mouseN.ty, 5); now.power = mixTo(now.power, idle ? .35 : 1, 3);
+
+    const W = Math.round(innerWidth * scale), Hh = Math.round(cv.clientHeight * scale); if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; gl.viewport(0, 0, W, Hh); }
+    const asp = W / Hh, i = Math.min(stops.length - 2, Math.floor(now.s)), f = now.s - i, c = stops[i].map((v, k) => v + (stops[i + 1][k] - v) * f), back = asp < 1.25 ? 1 + (1.25 - asp) * .5 : 1;
+    const target = [c[3], c[4], c[5]], eye = [c[3] + (c[0] - c[3]) * back + mouseN.x * 3.2, c[4] + (c[1] - c[4]) * back - mouseN.y * 2, c[5] + (c[2] - c[5]) * back];
+    const z = unit(sub(eye, target)), x = unit(cross([0, 1, 0], z)), y = cross(z, x), F = 1 / fov, n = 1, r = 160;
+    const A = F / asp, C = (r + n) / (n - r), D = 2 * r * n / (n - r), e = [-dot(x, eye), -dot(y, eye), -dot(z, eye)];
+    const M = [A * x[0], F * y[0], C * z[0], -z[0], A * x[1], F * y[1], C * z[1], -z[1], A * x[2], F * y[2], C * z[2], -z[2], A * e[0], F * e[1], C * e[2] + D, -e[2]];
+    // Pointer ray to the ground
+    const px = (mouseN.x - c[6]) / A, py = (mouseN.y - c[7]) / F, ray = [0, 1, 2].map(k => x[k] * px + y[k] * py - z[k]);
+    if (ray[1] < -.02) { const k = Math.min(90, -(eye[1] - 1.5) / ray[1]); hit = [eye[0] + ray[0] * k, Math.max(-34, Math.min(20, eye[2] + ray[2] * k))]; }
+    const lastDrop = trail[(slot + 9) % 10]; trail.forEach(q => q[2] = Math.max(0, q[2] - dt * 1.1));
+    if (!idle && Math.hypot(lastDrop[0] - hit[0], lastDrop[1] - hit[1]) > 1.8) { trail[slot] = [hit[0], hit[1], 1]; slot = (slot + 1) % 10; }
+    shock[2] += dt; now.storm[0] = mixTo(now.storm[0], Math.max(-20, Math.min(22, hit[0] * .75 + 3)), 1.3); now.storm[1] = mixTo(now.storm[1], Math.max(-18, Math.min(-3, hit[1] * .5 - 5)), 1.3);
+
+    // Nothing to draw while the lens card covers the screen
+    const L = $('lens').getBoundingClientRect(); if (L.top <= 0 && L.bottom >= innerHeight) return;
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(U('V'), false, M); gl.uniform2f(U('off'), c[6], c[7]); gl.uniform2f(U('storm'), ...now.storm); gl.uniform1f(U('t'), jump ? 4 : t); gl.uniform1f(U('intro'), jump ? 3 : Math.min(3, (ms - born) / 900));
+    gl.uniform1fv(U('W[0]'), stops.map((_, k) => Math.max(0, 1 - Math.abs(now.s - k)))); gl.uniform1f(U('req'), now.req); gl.uniform1f(U('lit'), now.lit); gl.uniform1f(U('cutv'), now.cut); gl.uniform1f(U('ok'), now.ok); gl.uniform1f(U('quote'), now.quote); gl.uniform1f(U('pair'), now.pair);
+    gl.uniform3f(U('ptr'), hit[0], hit[1], now.power); gl.uniform3f(U('shock'), ...shock); gl.uniform3f(U('lay'), ...now.lay); gl.uniform3f(U('tint'), ...now.tint); gl.uniform3f(U('eye'), ...eye); gl.uniform3fv(U('trail[0]'), trail.flat());
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 24, NX * NZ);
+
+    // Project links are pinned to points in the world
+    if (scrollY < innerHeight) pinEls.forEach((el, k) => {
+      const p = small ? [[-9, 1.5, -5, 6][k], [7.5, 9, 3.6, 4.2][k], [0, 0, 4, 4][k]] : pinAt[k], q = [0, 1, 3].map(j => M[j] * p[0] + M[4 + j] * p[1] + M[8 + j] * p[2] + M[12 + j]);
+      const sx = Math.max(8, Math.min(innerWidth - el.offsetWidth - 8, (q[0] / q[2] + c[6] + 1) / 2 * innerWidth - el.offsetWidth / 2)), sy = (1 - (q[1] / q[2] + c[7])) / 2 * cv.clientHeight - 44;
+      el.style.transform = `translate(${sx}px,${sy}px)`;
+    });
+  };
+  const born = performance.now(); return api;
+};
+const scene = world();
+if (!scene) { $('world').remove(); $('pins').hidden = true; }
+addEventListener('pointermove', e => { mouseN.tx = e.clientX / innerWidth * 2 - 1; mouseN.ty = 1 - e.clientY / innerHeight * 2; mouseN.last = performance.now(); });
+addEventListener('pointerdown', () => scene && !calm && scene.shock());
+const settle = () => {
+  let due = 0; const still = () => { if (!due) due = requestAnimationFrame(ms => { due = 0; scene?.draw(ms, true); stretch(); }); };
+  link.dirty = still; for (const k of ['scroll', 'resize', 'pointermove']) addEventListener(k, still); still();
+};
+const turn = ms => { scene.draw(ms); if (scrollY < innerHeight) stretch(); if (scene.stuck) settle(); else requestAnimationFrame(turn); };
+if (calm || !scene) settle(); else requestAnimationFrame(turn);
+
+
+/* ---------- Your cursor, and the headlines it moves through ---------- */
+const mouse = matchMedia('(hover:hover) and (pointer:fine)').matches, you = $('you'), me = { x: 0, y: 0, tx: 0, ty: 0 };
+let fresh = false;
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  if (!fresh) { me.x = e.clientX; me.y = e.clientY; }
+  fresh = true; me.tx = e.clientX; me.ty = e.clientY; you.classList.add('on');
+  const hit = e.target.closest?.('[data-tip],a,button');
+  const tip = !hit ? '' : hit.dataset.tip || (hit.matches('a') ? hit.hash && hit.getAttribute('href')[0] === '#' ? 'Go' : 'Open' : 'Click');
+  you.classList.toggle('act', !!hit);
+  you.firstChild.textContent = tip || (root.dataset.role === 'engineer' ? 'Engineer' : 'Recruiter');
+});
+root.addEventListener('pointerleave', () => { you.classList.remove('on'); fresh = false; me.tx = me.ty = -999; });
+
+const waves = [...document.querySelectorAll('h2')].map(h => {
+  const text = h.textContent; h.innerHTML = '';
+  const label = document.createElement('span'), art = document.createElement('span'); label.className = 'sr'; label.textContent = text; art.setAttribute('aria-hidden', 'true');
+  text.split(' ').forEach((word, i) => { if (i) art.append(' '); const w = document.createElement('span'); w.className = 'wv'; for (const c of word) { const l = document.createElement('i'); l.textContent = c; w.append(l); } art.append(w); });
+  h.append(label, art);
+  return { h, ls: [...art.querySelectorAll('i')], at: null, moved: false };
+});
+const forget = () => waves.forEach(w => { w.ls.forEach(l => l.style.transform = ''); w.at = null; w.moved = false; });
+addEventListener('resize', forget); roles.forEach(b => b.addEventListener('click', forget)); document.fonts?.addEventListener('loadingdone', forget);
+const wave = w => {
+  const b = w.h.getBoundingClientRect(), near = me.tx > b.left - 160 && me.tx < b.right + 160 && me.ty > b.top - 160 && me.ty < b.bottom + 160;
+  if (!near) { if (w.moved) { w.ls.forEach(l => l.style.transform = ''); w.moved = false; } return; }
+  w.at ??= w.ls.map(l => { const q = l.getBoundingClientRect(); return [q.left + q.width / 2 - b.left, q.top + q.height / 2 - b.top, q.height]; });
+  w.moved = true;
+  w.ls.forEach((l, i) => { const [x, y, h] = w.at[i], g = Math.exp(-(((me.x - b.left - x) / (h * 1.1)) ** 2) - ((me.y - b.top - y) / (h * .8)) ** 2); l.style.transform = g < .01 ? '' : `scale(${1 + g * .1},${1 + g * .42})`; });
+};
+
+document.querySelectorAll('.btn,.dock button,.links a').forEach(el => {
+  if (calm || !mouse) return;
+  el.addEventListener('pointermove', e => { const q = el.getBoundingClientRect(), k = Math.min(14, q.height / 4); el.style.translate = `${((e.clientX - q.left) / q.width - .5) * k}px ${((e.clientY - q.top) / q.height - .5) * k}px`; });
+  el.addEventListener('pointerleave', () => el.style.translate = '');
+});
+
+$('copy').onclick = async () => {
+  let ok = true; try { await navigator.clipboard.writeText('karangupta9615@gmail.com'); } catch { ok = false; }
+  $('copy').textContent = ok ? 'Copied' : 'Select the address to copy'; setTimeout(() => $('copy').textContent = 'Copy email', 2200);
+};
+
+/* ---------- Lens ---------- */
+const lens = $('lens'), under = lens.querySelector('.under'), L = { x: .5, y: .6, tx: .5, ty: .6, r: 0, mine: 0 };
+lens.addEventListener('pointermove', e => { const b = lens.getBoundingClientRect(); L.tx = (e.clientX - b.left) / b.width; L.ty = (e.clientY - b.top) / b.height; L.mine = performance.now(); });
+const reveal = on => { lens.classList.toggle('all', on); $(on ? 'shut' : 'open').focus({ preventScroll: true }); if (calm) look(true); };
+$('open').onclick = () => reveal(true); $('shut').onclick = () => reveal(false);
+const look = jump => {
+  const b = lens.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
+  const all = lens.classList.contains('all'), base = calm ? 0 : Math.max(110, Math.min(230, innerWidth * .16));
+  const goal = all ? Math.hypot(b.width, b.height) : base;
+  L.r += (goal - L.r) * (jump ? 1 : all ? .07 : .12); L.x += (L.tx - L.x) * .14; L.y += (L.ty - L.y) * .14;
+  under.style.setProperty('--r', L.r + 'px'); under.style.setProperty('--x', L.x * b.width + 'px'); under.style.setProperty('--y', L.y * b.height + 'px');
+};
+
+/* ---------- Guide cursor ---------- */
+const kar = $('kar'), says = kar.querySelector('span'), K = { x: -60, y: innerHeight * .4 };
+let stop = null, since = 0, acted = false;
+const pct = (x, y) => () => [x, y];
+const tour = [
+  { el: dock, spot: pct(.86, .4), say: ': choose your view' },
+  { el: lens, spot: t => [.5 + .34 * Math.sin(t * .8), .52 + .26 * Math.sin(t * 1.25)], say: ': look underneath', keep: true },
+  { el: $('pad'), spot: t => [.5 + (t > 1 && t < 2.2 ? (t - 1.6) * .4 : 0), .62], say: ': watch the requests', act: pan },
+  { el: $('wins'), spot: () => { const a = $('wins').getBoundingClientRect(), q = wins[0].querySelector('button').getBoundingClientRect(); return [(q.right - 26 - a.left) / a.width, (q.top + 24 - a.top) / a.height]; }, say: ': I’ll sign out here', act: () => signed && wins[0].querySelector('button').click() },
+  { el: $('limit'), spot: () => [($('limit').value - 200) / 3400, .5], say: ': smaller files, please', act: () => { let mine = true; const s = $('limit'), quit = () => mine = false; s.addEventListener('pointerdown', quit, { once: true }); s.addEventListener('keydown', quit, { once: true }); const from = +s.value, begin = performance.now(); const go = () => { if (!mine || from <= 700) return; const k = Math.min(1, (performance.now() - begin) / 2600); s.value = from + (700 - from) * k; cut(); if (k < 1) setTimeout(go, 30); }; go(); } },
+  { el: $('pick'), spot: () => { const a = $('pick').getBoundingClientRect(), q = $('pick').children[1].getBoundingClientRect(); return [(q.left + q.width * .6 - a.left) / a.width, (q.top + q.height * .6 - a.top) / a.height]; }, say: ': now for Client B', act: () => { cur = 1; show(); } },
+  { el: $('sum'), spot: () => [($('sum').value - 100000) / 1900000, .5], say: ': now ask for too much', act: () => { let mine = true; const s = $('sum'), quit = () => mine = false; s.addEventListener('pointerdown', quit, { once: true }); s.addEventListener('keydown', quit, { once: true }); const from = +s.value, begin = performance.now(); const go = () => { if (!mine || from >= 1400000) return; const k = Math.min(1, (performance.now() - begin) / 2200); s.value = from + (1400000 - from) * k; price(); if (k < 1) setTimeout(go, 30); }; go(); } },
+  { el: $('tries'), spot: () => { const a = $('tries').getBoundingClientRect(), q = $('tries').children[1].getBoundingClientRect(); return [(q.left + q.width * .7 - a.left) / a.width, (q.top + q.height * .6 - a.top) / a.height]; }, say: ': the AI tries −1', act: () => attempt(1) },
+  { el: document.querySelector('.mail'), spot: pct(.45, .62), say: ': say hello' }];
+if (!calm) {
+  const shown = new Map(), eyes = new IntersectionObserver(es => es.forEach(e => shown.set(e.target, e.isIntersecting ? e.intersectionRatio : 0)), { threshold: [0, .35, .6, .95] });
+  tour.forEach(t => eyes.observe(t.el));
+  const pickStop = () => {
+    // Panels stack, so covered ones still count as visible: only the last one is really on screen
+    const top = tour.slice(1).filter(t => shown.get(t.el) >= (t.el === lens ? .35 : .6)).pop() || (scrollY < innerHeight * .3 ? tour[0] : null);
+    return top && !top.over ? top : null;
+  };
+  let away = 0, was = 0;
+  const tick = ms => {
+    const dt = Math.min(.1, (ms - was) / 1000), soft = r => 1 - Math.exp(-dt * r); was = ms;
+    me.x += (me.tx - me.x) * soft(15); me.y += (me.ty - me.y) * soft(15);
+    you.style.transform = `translate(${Math.min(me.x + 16, innerWidth - you.offsetWidth - 4)}px,${Math.min(me.y + 20, innerHeight - 40)}px)`;
+    if (mouse) waves.forEach(wave);
+    const want = pickStop();
+    if (want !== stop) { if (stop && acted && !stop.keep) stop.over = true; stop = want; kar.classList.toggle('up', want === tour[0]); since = ms; acted = false; if (want) says.textContent = want.say; }
+    if (stop) {
+      const b = stop.el.getBoundingClientRect(), t = (ms - since) / 1000, [sx, sy] = stop.spot(t);
+      const x = b.left + b.width * sx, y = b.top + b.height * sy;
+      K.x += (x - K.x) * soft(5.5); K.y += (y - K.y) * soft(5.5);
+      if (!acted && t > .9 && Math.hypot(x - K.x, y - K.y) < 14) { acted = true; if (stop.act) { kar.classList.add('press'); setTimeout(() => kar.classList.remove('press'), 180); stop.act(); } }
+      if (acted && !stop.keep && t > 7) stop.over = true;
+      if (stop.el === lens) { if (ms - L.mine > 2200) { L.tx = (K.x - b.left) / b.width; L.ty = (K.y - b.top) / b.height; away = 0; } else away = 1; } else away = 0;
+      kar.classList.toggle('on', !away && !lens.classList.contains('all'));
+    } else kar.classList.remove('on');
+    kar.style.transform = `translate(${K.x}px,${K.y}px)`; kar.classList.toggle('flip', K.x + 24 + kar.lastChild.offsetWidth > innerWidth - 6);
+    look(); requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+}
+</script>
+</body>
+</html>
